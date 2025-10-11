@@ -21,9 +21,14 @@ def create_student_record(name, age, major, gpa):
         >>> create_student_record("Alice", 20, "Computer Science", 3.8)
         {'name': 'Alice', 'age': 20, 'major': 'Computer Science', 'gpa': 3.8}
     """
-    # TODO: Implement this function
-    # Return a dictionary with the provided information
-    pass
+    # Creates a dic and assigns each parameter to a key
+    student_dictionnary = {
+        'name': name,
+        'age': age,
+        'major': major,
+        'gpa': gpa
+    }
+    return student_dictionnary
 
 
 def get_value_safely(dictionary, key, default=None):
@@ -45,10 +50,8 @@ def get_value_safely(dictionary, key, default=None):
         >>> get_value_safely(d, 'c', 'Not found')
         'Not found'
     """
-    # TODO: Implement this function
-    # Hint: Use the .get() method or check if key in dictionary
-    pass
-
+    # Checks if key exists in dic, returns value or the default
+    return dictionary.get(key, default)
 
 def merge_dictionaries(dict1, dict2):
     """
@@ -65,9 +68,19 @@ def merge_dictionaries(dict1, dict2):
         >>> merge_dictionaries({'a': 1, 'b': 2}, {'b': 3, 'c': 4})
         {'a': 1, 'b': 3, 'c': 4}
     """
-    # TODO: Implement this function
-    # Create a new dictionary with items from both
-    pass
+    # Dictionnaries are mutable
+    merged = {}  # Creates empty dic
+
+    # We first add all the values of the 1st dic
+    for key in dict1:
+        merged[key] = dict1[key]
+
+    # Then we add the values of the 2nd dic
+    # If a key exists already, we replace them
+    for key in dict2:
+        merged[key] = dict2[key]
+
+    return merged
 
 
 def count_word_frequency(text):
@@ -85,13 +98,27 @@ def count_word_frequency(text):
         >>> count_word_frequency("hello world hello")
         {'hello': 2, 'world': 1}
     """
-    # TODO: Implement this function
-    # Steps:
-    # 1. Convert text to lowercase
-    # 2. Remove punctuation (you can use .replace() or import string)
-    # 3. Split into words
-    # 4. Count each word's frequency
-    pass
+    # 0. Creates a dic where each word is a key and its value is the number of times it appears in the text
+
+    # 1. Converts text to lowercase
+    text = text.lower()
+
+    # 2. Removes punctuation 
+    for char in ".,!?;:":
+        text = text.replace(char, "")
+
+    # 3. Splits text into list of words
+    words = text.split()
+
+    # 4. Count the frequency of each word
+    frequency = {}
+    for word in words:
+        if word in frequency:
+            frequency[word] += 1
+        else:
+            frequency[word] = 1
+
+    return frequency
 
 
 def invert_dictionary(dictionary):
@@ -109,10 +136,13 @@ def invert_dictionary(dictionary):
         >>> invert_dictionary({'a': 1, 'b': 2, 'c': 3})
         {1: 'a', 2: 'b', 3: 'c'}
     """
-    # TODO: Implement this function
-    # Create a new dictionary with values as keys and keys as values
-    pass
+    inverted = {}  # creates new empty dict
 
+    # Goes through each pair (key, value) in the original dic
+    for key, value in dictionary.items():
+        inverted[value] = key  # reverses roles: value becomes key, key becomes value
+
+    return inverted
 
 def filter_dictionary(dictionary, keys_to_keep):
     """
@@ -129,9 +159,12 @@ def filter_dictionary(dictionary, keys_to_keep):
         >>> filter_dictionary({'a': 1, 'b': 2, 'c': 3, 'd': 4}, ['a', 'c'])
         {'a': 1, 'c': 3}
     """
-    # TODO: Implement this function
-    # Loop through keys_to_keep and add them to result if they exist
-    pass
+    new_dic={}
+    for k in keys_to_keep:
+        if k in dictionary:
+            new_dic[k] = dictionary[k]
+
+    return new_dic
 
 
 def group_by_first_letter(words):
@@ -148,12 +181,24 @@ def group_by_first_letter(words):
         >>> group_by_first_letter(['apple', 'banana', 'apricot', 'blueberry'])
         {'a': ['apple', 'apricot'], 'b': ['banana', 'blueberry']}
     """
-    # TODO: Implement this function
-    # For each word:
-    #   - Get first letter
-    #   - Add word to the list for that letter
-    # Hint: Use .setdefault() or check if key exists
-    pass
+    # Creates a dictionary that groups words based on their first letter
+    grouped = {}
+
+    for word in words:
+        if not word:
+            continue  # ignore empty strings just in case
+
+        first_letter = word[0].lower()  # gets the first letter of the word
+
+        # Checks if the letter already exists as a key in the dictionary
+        if first_letter not in grouped:
+            grouped[first_letter] = []  # creates an empty list for that letter
+
+        # Adds the word to the list corresponding to its first letter
+        grouped[first_letter].append(word)
+
+    return grouped
+    
 
 
 def calculate_grades_average(students):
@@ -175,10 +220,17 @@ def calculate_grades_average(students):
         ... })
         {'Alice': 87.67, 'Bob': 77.67}
     """
-    # TODO: Implement this function
-    # For each student, calculate average of their grades
-    # Hint: sum(grades) / len(grades)
-    pass
+    students_grades={}
+
+    # Loops through each student and their list of grades
+    for name, grades in students.items():
+        # Calculates the average: sum of grades divided by number of grades
+        average = sum(grades) / len(grades)
+
+        # Rounds the average to 2 decimal places
+        students_grades[name] = round(average, 2)
+
+    return students_grades
 
 
 def nested_dict_access(data, keys):
@@ -200,10 +252,18 @@ def nested_dict_access(data, keys):
         >>> nested_dict_access(data, ['a', 'x'])
         None
     """
-    # TODO: Implement this function
-    # Start with data, then traverse using each key
-    # Return None if any key is missing
-    pass
+    # Starts from the main dictionary
+    current = data
+
+    # Goes through each key in the list
+    for key in keys:
+        # Checks if the key exists in the current level
+        if isinstance(current, dict) and key in current:
+            current = current[key]  # moves one level deeper
+        else:
+            return None  # key not found, stop and return None
+
+    return current  # returns the final value
 
 
 # Test cases
